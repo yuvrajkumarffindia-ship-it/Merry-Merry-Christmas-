@@ -138,11 +138,23 @@ const st=document.createElement("style");st.textContent="@keyframes fall{to{tran
 </script><audio id="xmasAudio" src="christmas.mp3" loop preload="none"></audio>
 <button id="xmasSoundBtn" type="button" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #d4f5ff;background:linear-gradient(100deg,#1477b5,#35b5e9);color:#03203c;font-weight:bold;font-size:13px;cursor:pointer;">🔔 Play Merry Christmas</button>
 <script>
-const a = document.getElementById("xmasAudio"), b = document.getElementById("xmasSoundBtn");
-a.volume = 0.65;
-b.onclick = async () => {
-  if (a.paused) { await a.play(); b.textContent = "⏹ Stop Music"; }
-  else { a.pause(); b.textContent = "🔔 Play Merry Christmas"; }
-};
+(() => {
+  const a = document.getElementById("xmasAudio");
+  const b = document.getElementById("xmasSoundBtn");
+  a.volume = 0.65;
+  b.addEventListener("click", async () => {
+    try {
+      if (a.paused) {
+        await a.play();
+        b.textContent = "⏹ Stop Music";
+      } else {
+        a.pause();
+        b.textContent = "🔔 Play Merry Christmas";
+      }
+    } catch (e) {
+      b.textContent = "⚠️ Check christmas.mp3";
+    }
+  });
+})();
 </script>
 </body></html>
