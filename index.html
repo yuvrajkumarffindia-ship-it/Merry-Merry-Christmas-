@@ -135,4 +135,42 @@ function showGift(){magicalChime("gift");document.getElementById("finalName").te
 function confettiBurst(){for(let i=0;i<65;i++){let el=document.createElement("i");el.textContent=["✦","❄","✨","💙","🎉"][i%5];el.style.cssText=`position:fixed;z-index:9;left:${Math.random()*100}vw;top:-25px;font-style:normal;font-size:${12+Math.random()*18}px;color:${["#baf4ff","#fff","#56c9ff","#f9dc8a"][i%4]};pointer-events:none;animation:fall ${2+Math.random()*2}s linear forwards`;document.body.appendChild(el);setTimeout(()=>el.remove(),4300)}}
 const st=document.createElement("style");st.textContent="@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}";document.head.appendChild(st);
 (function snow(){const c=document.getElementById("snow"),x=c.getContext("2d");let w,h,flakes=[];function size(){w=c.width=innerWidth;h=c.height=innerHeight;flakes=Array.from({length:Math.min(145,Math.floor(w/4.5))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.4+.5,v:Math.random()*1.1+.35,a:Math.random()*.65+.2}))}size();addEventListener("resize",size);function frame(){x.clearRect(0,0,w,h);for(let f of flakes){x.globalAlpha=f.a;x.fillStyle="#e7faff";x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();f.y+=f.v;f.x+=Math.sin(f.y/35)*.35;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}}requestAnimationFrame(frame)}frame()})();
-</script></body></html>
+</script><button id="xmasSoundBtn" type="button" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #d4f5ff;background:linear-gradient(100deg,#1477b5,#35b5e9);color:#03203c;font-weight:bold;font-size:13px;cursor:pointer;">🔔 Play Merry Christmas Tune</button>
+<script>
+(() => {
+  const notes = [
+    [392.00,0.45],[523.25,0.45],[523.25,0.22],[587.33,0.22],[523.25,0.22],[493.88,0.22],
+    [440.00,0.45],[440.00,0.45],[587.33,0.45],[587.33,0.22],[659.25,0.22],[587.33,0.22],
+    [523.25,0.22],[493.88,0.45],[392.00,0.45],[392.00,0.45],[659.25,0.45],[659.25,0.22],
+    [698.46,0.22],[659.25,0.22],[587.33,0.22],[523.25,0.45],[440.00,0.45],[392.00,0.22],
+    [392.00,0.22],[440.00,0.45],[587.33,0.45],[493.88,0.45],[523.25,0.90]
+  ];
+  let ctxAudio = null, playing = false, stopFlag = false;
+  const btn = document.getElementById("xmasSoundBtn");
+  function playTone(freq, dur, t) {
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ctxAudio.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  async function playMelody() {
+    if (playing) return;
+    playing = true; stopFlag = false; btn.textContent = "⏹ Stop Tune";
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctxAudio = ctxAudio || new AC();
+    if (ctxAudio.state === "suspended") await ctxAudio.resume();
+    while (!stopFlag) {
+      let t = ctxAudio.currentTime + 0.05;
+      for (const [f, d] of notes) { if (stopFlag) break; playTone(f, d * 0.92, t); t += d; }
+      await new Promise(r => setTimeout(r, notes.reduce((s, [, d]) => s + d, 0) * 1000 + 600));
+    }
+    playing = false; btn.textContent = "🔔 Play Merry Christmas Tune";
+  }
+  btn.addEventListener("click", () => { if (playing) { stopFlag = true; btn.textContent = "🔔 Play Merry Christmas Tune"; } else playMelody(); });
+})();
+</script>
+</body></html>
